@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>테슬라 인증 코드</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 28px 18px; color: #222; background: #fafafa; }
+  main { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  p { line-height: 1.6; color: #555; }
+  .label { font-size: 13px; color: #777; margin: 18px 0 6px; }
+  .box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; word-break: break-all; background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 12px; min-height: 22px; }
+  button { display: block; width: 100%; margin-top: 10px; padding: 14px; font-size: 17px; border: 0; border-radius: 10px; background: #111; color: #fff; }
+  button:disabled { background: #bbb; }
+  .err { color: #b00020; }
+  #msg { margin-top: 10px; font-size: 14px; color: #2e7d32; min-height: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>테슬라 인증 코드</h1>
+  <p id="intro">아래 코드를 복사해서 테리에게 전달해 주세요.</p>
+
+  <div class="label">인증 코드 (code)</div>
+  <div class="box" id="code"></div>
+  <button id="copy" type="button">코드 복사</button>
+
+  <div class="label">state</div>
+  <div class="box" id="state"></div>
+  <div id="msg"></div>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code") || "";
+  var state = params.get("state") || "";
+  var error = params.get("error") || "";
+  var codeEl = document.getElementById("code");
+  var stateEl = document.getElementById("state");
+  var btn = document.getElementById("copy");
+  var msg = document.getElementById("msg");
+  var intro = document.getElementById("intro");
+
+  stateEl.textContent = state || "(없음)";
+
+  if (error) {
+    intro.textContent = "테슬라 인증이 완료되지 않았어요.";
+    intro.className = "err";
+    codeEl.textContent = error + (params.get("error_description") ? ": " + params.get("error_description") : "");
+    btn.disabled = true;
+    return;
+  }
+  if (!code) {
+    intro.textContent = "주소에 인증 코드가 없어요. 테슬라 로그인 링크를 통해 다시 들어와 주세요.";
+    codeEl.textContent = "(없음)";
+    btn.disabled = true;
+    return;
+  }
+  codeEl.textContent = code;
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  btn.addEventListener("click", function () {
+    function done(ok) { msg.textContent = ok ? "복사했어요." : "자동 복사가 안 돼요. 코드를 길게 눌러 복사해 주세요."; }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(fallbackCopy(code)); });
+    } else {
+      done(fallbackCopy(code));
+    }
+  });
+})();
+</script>
+</body>
+</html>
